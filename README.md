@@ -1,6 +1,6 @@
 # LiveBundle
 
-LiveBundle is a Node.js and Express web app that creates hosted bundled snapshots of public web pages. A user enters a website URL, the backend fetches the page, attempts to inline linked CSS and JavaScript, saves the generated HTML file locally, and returns a unique URL such as `/bundle/:id`.
+LiveBundle is a Node.js and Express web app that finds website bundle asset URLs and creates hosted bundled snapshots of public web pages. A user enters a website URL, the backend fetches the page, finds linked CSS and JavaScript files such as `/_next/static/chunks/...js`, attempts to inline those assets, saves the generated HTML file locally, and returns both the discovered asset URLs and a snapshot URL such as `/bundle/:id`.
 
 ## Project Structure
 
@@ -133,11 +133,15 @@ The backend:
 1. Validates that the submitted URL is public HTTP or HTTPS.
 2. Fetches the target page HTML.
 3. Parses the HTML.
-4. Converts common relative asset URLs to absolute URLs.
-5. Attempts to inline linked stylesheets.
-6. Attempts to inline linked scripts.
-7. Saves the generated HTML file locally.
-8. Serves it at `/bundle/:id`.
+4. Finds linked CSS and JavaScript bundle files.
+5. Converts common relative asset URLs to absolute URLs.
+6. Returns the discovered source asset URLs to the frontend.
+7. Attempts to inline linked stylesheets.
+8. Attempts to inline linked scripts.
+9. Saves the generated HTML file locally.
+10. Serves the snapshot at `/bundle/:id`.
+
+The frontend shows the first discovered JavaScript bundle URL as the main result when available, then lists other discovered script and stylesheet URLs. The LiveBundle snapshot URL remains available below the source asset list.
 
 ## Limitations
 

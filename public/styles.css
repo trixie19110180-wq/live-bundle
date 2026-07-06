@@ -170,7 +170,8 @@ button:disabled {
 
 .hint,
 .message,
-.warning-text {
+.warning-text,
+.snapshot-row {
   color: var(--muted);
   font-size: 0.92rem;
   line-height: 1.45;
@@ -218,6 +219,51 @@ button:disabled {
   text-decoration: underline;
 }
 
+.asset-list {
+  display: grid;
+  gap: 8px;
+  max-height: 260px;
+  margin: 0;
+  overflow: auto;
+  padding: 0;
+  list-style: none;
+}
+
+.asset-list li {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+}
+
+.asset-list span {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.asset-list a,
+.snapshot-row a {
+  overflow-wrap: anywhere;
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
+.snapshot-row {
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr);
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.snapshot-row span {
+  font-weight: 800;
+}
+
 #copy-button {
   background: #5f3dc4;
 }
@@ -247,7 +293,9 @@ button:disabled {
   }
 
   .input-row,
-  .result-row {
+  .result-row,
+  .asset-list li,
+  .snapshot-row {
     grid-template-columns: 1fr;
   }
 

@@ -40,10 +40,15 @@
         </form>
 
         <section class="result-panel" id="result-panel" aria-labelledby="result-title" hidden>
-          <h2 id="result-title">Generated Bundle URL</h2>
+          <h2 id="result-title">Website Bundle URLs</h2>
           <div class="result-row">
             <a id="bundle-link" href="#" target="_blank" rel="noopener"></a>
             <button id="copy-button" type="button">Copy</button>
+          </div>
+          <ul class="asset-list" id="asset-list"></ul>
+          <div class="snapshot-row">
+            <span>LiveBundle snapshot</span>
+            <a id="snapshot-link" href="#" target="_blank" rel="noopener"></a>
           </div>
           <p class="warning-text" id="warning-text"></p>
         </section>

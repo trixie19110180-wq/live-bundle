@@ -41,6 +41,8 @@ app.post('/api/bundle', async (req, res) => {
       finalUrl: bundle.finalUrl,
       bundlePath,
       bundleUrl,
+      primaryAssetUrl: getPrimaryAssetUrl(bundle.assetUrls),
+      assetUrls: bundle.assetUrls,
       warnings: bundle.warnings
     });
   } catch (error) {
@@ -114,4 +116,8 @@ function getRequestOrigin(req) {
   }
 
   return `${req.protocol}://${req.get('host')}`;
+}
+
+function getPrimaryAssetUrl(assetUrls) {
+  return assetUrls.scripts[0] || assetUrls.stylesheets[0] || assetUrls.imports[0] || null;
 }

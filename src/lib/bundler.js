@@ -51,6 +51,11 @@ export async function validatePublicUrl(rawUrl) {
 
 export async function createBundle(sourceUrl, { bundlesDir }) {
   const warnings = [];
+  const assetUrls = {
+    stylesheets: [],
+    scripts: [],
+    imports: []
+  };
   const page = await fetchText(sourceUrl, {
     label: 'The website',
     maxBytes: MAX_HTML_BYTES,
@@ -87,8 +92,8 @@ export async function createBundle(sourceUrl, { bundlesDir }) {
   }
 
   absolutizeDocumentUrls($, documentBaseUrl);
-  await inlineStylesheets($, documentBaseUrl, warnings);
-  await inlineScripts($, documentBaseUrl, warnings);
+  await inlineStylesheets($, documentBaseUrl, warnings, assetUrls);
+  await inlineScripts($, documentBaseUrl, warnings, assetUrls);
 
   const id = randomUUID();
   const warningComment = buildWarningComment(warnings);
@@ -103,11 +108,12 @@ export async function createBundle(sourceUrl, { bundlesDir }) {
     sourceUrl,
     finalUrl: page.finalUrl,
     filePath: bundleFile,
+    assetUrls,
     warnings
   };
 }
 
-async function inlineStylesheets($, documentBaseUrl, warnings) {
+async function inlineStylesheets($, documentBaseUrl, warnings, assetUrls) {
   const stylesheetLinks = $('link[rel~="stylesheet"][href]').toArray().slice(0, MAX_ASSETS);
 
   for (const element of stylesheetLinks) {
@@ -119,6 +125,8 @@ async function inlineStylesheets($, documentBaseUrl, warnings) {
       continue;
     }
 
+    addUniqueUrl(assetUrls.stylesheets, stylesheetUrl);
+
     try {
       const asset = await fetchText(stylesheetUrl, {
         label: 'A stylesheet',
@@ -126,7 +134,7 @@ async function inlineStylesheets($, documentBaseUrl, warnings) {
         timeoutMs: ASSET_TIMEOUT_MS,
         accept: 'text/css,*/*;q=0.8'
       });
-      const css = await collectCss(asset.text, asset.finalUrl, warnings, 0);
+      const css = await collectCss(asset.text, asset.finalUrl, warnings, assetUrls, 0);
       const media = link.attr('media');
       const nonce = link.attr('nonce');
       const styleAttrs = attributesToString({
@@ -144,7 +152,7 @@ async function inlineStylesheets($, documentBaseUrl, warnings) {
   }
 }
 
-async function inlineScripts($, documentBaseUrl, warnings) {
+async function inlineScripts($, documentBaseUrl, warnings, assetUrls) {
   const scripts = $('script[src]').toArray().slice(0, MAX_ASSETS);
 
   for (const element of scripts) {
@@ -155,6 +163,8 @@ async function inlineScripts($, documentBaseUrl, warnings) {
     if (!scriptUrl) {
       continue;
     }
+
+    addUniqueUrl(assetUrls.scripts, scriptUrl);
 
     try {
       const asset = await fetchText(scriptUrl, {
@@ -182,7 +192,7 @@ async function inlineScripts($, documentBaseUrl, warnings) {
   }
 }
 
-async function collectCss(css, cssUrl, warnings, depth) {
+async function collectCss(css, cssUrl, warnings, assetUrls, depth) {
   if (depth >= MAX_CSS_IMPORT_DEPTH) {
     return rewriteCssUrls(css, cssUrl);
   }
@@ -205,6 +215,8 @@ async function collectCss(css, cssUrl, warnings, depth) {
       continue;
     }
 
+    addUniqueUrl(assetUrls.imports, importUrl);
+
     try {
       const imported = await fetchText(importUrl, {
         label: 'An imported stylesheet',
@@ -212,7 +224,13 @@ async function collectCss(css, cssUrl, warnings, depth) {
         timeoutMs: ASSET_TIMEOUT_MS,
         accept: 'text/css,*/*;q=0.8'
       });
-      const importedCss = await collectCss(imported.text, imported.finalUrl, warnings, depth + 1);
+      const importedCss = await collectCss(
+        imported.text,
+        imported.finalUrl,
+        warnings,
+        assetUrls,
+        depth + 1
+      );
       output += mediaQuery ? `@media ${mediaQuery} {\n${importedCss}\n}` : importedCss;
     } catch (error) {
       warnings.push(formatAssetWarning('imported stylesheet', importUrl, error));
@@ -562,6 +580,12 @@ function buildWarningComment(warnings) {
 function formatAssetWarning(type, url, error) {
   const message = error instanceof Error ? error.message : 'Unknown error';
   return `Could not inline ${type} ${url}: ${message}`;
+}
+
+function addUniqueUrl(urls, url) {
+  if (!urls.includes(url)) {
+    urls.push(url);
+  }
 }
 
 function readNumberEnv(name, fallback) {

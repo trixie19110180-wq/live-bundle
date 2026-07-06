@@ -5,9 +5,11 @@ const message = document.querySelector('#message');
 const resultPanel = document.querySelector('#result-panel');
 const bundleLink = document.querySelector('#bundle-link');
 const copyButton = document.querySelector('#copy-button');
+const assetList = document.querySelector('#asset-list');
+const snapshotLink = document.querySelector('#snapshot-link');
 const warningText = document.querySelector('#warning-text');
 
-let currentBundleUrl = '';
+let currentPrimaryUrl = '';
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -36,7 +38,7 @@ form.addEventListener('submit', async (event) => {
       throw new Error(payload.error || 'The website could not be bundled.');
     }
 
-    showResult(payload.bundleUrl, payload.warnings || []);
+    showResult(payload);
     showMessage('Bundle generated.', 'success');
   } catch (error) {
     showMessage(error.message || 'The website could not be bundled.', 'error');
@@ -46,12 +48,12 @@ form.addEventListener('submit', async (event) => {
 });
 
 copyButton.addEventListener('click', async () => {
-  if (!currentBundleUrl) {
+  if (!currentPrimaryUrl) {
     return;
   }
 
   try {
-    await navigator.clipboard.writeText(currentBundleUrl);
+    await navigator.clipboard.writeText(currentPrimaryUrl);
     copyButton.textContent = 'Copied';
     setTimeout(() => {
       copyButton.textContent = 'Copy';
@@ -90,10 +92,17 @@ function showMessage(text, type) {
   message.className = type ? `message ${type}` : 'message';
 }
 
-function showResult(url, warnings) {
-  currentBundleUrl = url;
-  bundleLink.href = url;
-  bundleLink.textContent = url;
+function showResult(payload) {
+  const assetItems = getAssetItems(payload.assetUrls);
+  const primaryUrl = payload.primaryAssetUrl || assetItems[0]?.url || payload.bundleUrl;
+  const warnings = payload.warnings || [];
+
+  currentPrimaryUrl = primaryUrl;
+  bundleLink.href = primaryUrl;
+  bundleLink.textContent = primaryUrl;
+  snapshotLink.href = payload.bundleUrl;
+  snapshotLink.textContent = payload.bundleUrl;
+  renderAssetList(assetItems, primaryUrl);
   warningText.textContent = warnings.length
     ? `${warnings.length} asset${warnings.length === 1 ? '' : 's'} could not be inlined.`
     : '';
@@ -101,9 +110,44 @@ function showResult(url, warnings) {
 }
 
 function hideResult() {
-  currentBundleUrl = '';
+  currentPrimaryUrl = '';
   resultPanel.hidden = true;
   bundleLink.href = '#';
   bundleLink.textContent = '';
+  snapshotLink.href = '#';
+  snapshotLink.textContent = '';
+  assetList.replaceChildren();
   warningText.textContent = '';
+}
+
+function getAssetItems(assetUrls = {}) {
+  return [
+    ...(assetUrls.scripts || []).map((url) => ({ type: 'script', url })),
+    ...(assetUrls.stylesheets || []).map((url) => ({ type: 'css', url })),
+    ...(assetUrls.imports || []).map((url) => ({ type: 'css import', url }))
+  ];
+}
+
+function renderAssetList(assetItems, primaryUrl) {
+  assetList.replaceChildren();
+
+  const remainingAssets = assetItems.filter((item) => item.url !== primaryUrl);
+
+  if (!remainingAssets.length) {
+    return;
+  }
+
+  for (const item of remainingAssets.slice(0, 24)) {
+    const row = document.createElement('li');
+    const type = document.createElement('span');
+    const link = document.createElement('a');
+
+    type.textContent = item.type;
+    link.href = item.url;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = item.url;
+    row.append(type, link);
+    assetList.append(row);
+  }
 }
