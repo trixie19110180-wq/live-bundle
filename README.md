@@ -81,7 +81,7 @@ Option 1: use the included `render.yaml`.
 
 1. Push this folder to GitHub.
 2. In Render, create a new Blueprint from the repository.
-3. Render reads `render.yaml`, installs dependencies, starts the app with `npm start`, and mounts a disk at `/var/data`.
+3. Render reads `render.yaml`, installs dependencies, and starts the app with `npm start`.
 
 Option 2: create a Render Web Service manually.
 
@@ -98,10 +98,18 @@ Environment variables:
 ```text
 NODE_ENV=production
 NODE_VERSION=20.18.0
+BUNDLE_DIR=data/bundles
+```
+
+For a free Render Web Service, use `BUNDLE_DIR=data/bundles`. Bundles will work, but generated files can disappear when Render restarts or redeploys the service.
+
+If you later attach a persistent Render disk, mount it somewhere writable and set `BUNDLE_DIR` to a folder inside that mount. For example, if the disk is mounted at `/var/data`, use:
+
+```text
 BUNDLE_DIR=/var/data/bundles
 ```
 
-If you do not attach a persistent Render disk, remove `BUNDLE_DIR` or set it to `data/bundles`. Bundles will still work, but generated files can disappear when Render restarts or redeploys the service.
+If `BUNDLE_DIR` points to a folder the service cannot write to, the app logs a warning and falls back to `data/bundles`.
 
 Optional environment variables:
 

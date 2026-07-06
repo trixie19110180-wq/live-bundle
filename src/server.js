@@ -1,4 +1,5 @@
 import express from 'express';
+import { constants as fsConstants } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,10 +9,12 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
 const publicDir = path.join(rootDir, 'public');
-const bundlesDir = process.env.BUNDLE_DIR || path.join(rootDir, 'data', 'bundles');
+const defaultBundlesDir = path.join(rootDir, 'data', 'bundles');
+const preferredBundlesDir = process.env.BUNDLE_DIR
+  ? path.resolve(rootDir, process.env.BUNDLE_DIR)
+  : defaultBundlesDir;
+const bundlesDir = await getWritableBundleDir(preferredBundlesDir, defaultBundlesDir);
 const port = process.env.PORT || 3000;
-
-await fs.mkdir(bundlesDir, { recursive: true });
 
 const app = express();
 
@@ -78,7 +81,30 @@ app.use((_req, res) => {
 
 app.listen(port, () => {
   console.log(`LiveBundle is running on port ${port}`);
+  console.log(`Saving generated bundles in ${bundlesDir}`);
 });
+
+async function getWritableBundleDir(preferredDir, fallbackDir) {
+  try {
+    await ensureWritableDir(preferredDir);
+    return preferredDir;
+  } catch (error) {
+    if (preferredDir === fallbackDir) {
+      throw error;
+    }
+
+    console.warn(
+      `Bundle directory "${preferredDir}" is not writable. Falling back to "${fallbackDir}".`
+    );
+    await ensureWritableDir(fallbackDir);
+    return fallbackDir;
+  }
+}
+
+async function ensureWritableDir(directory) {
+  await fs.mkdir(directory, { recursive: true });
+  await fs.access(directory, fsConstants.W_OK);
+}
 
 function getRequestOrigin(req) {
   const configuredBaseUrl = process.env.PUBLIC_BASE_URL?.replace(/\/+$/, '');
