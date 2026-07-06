@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>LiveBundle</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">LB</span>
+        <h1>LiveBundle</h1>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="generator" aria-labelledby="generator-title">
+        <h2 id="generator-title">Create Bundle</h2>
+
+        <form class="panel" id="bundle-form" novalidate>
+          <label for="url-input">Website URL</label>
+          <div class="input-row">
+            <input
+              id="url-input"
+              name="url"
+              type="url"
+              inputmode="url"
+              autocomplete="url"
+              placeholder="https://example.com"
+              required
+            >
+            <button id="submit-button" type="submit">
+              <span class="button-label">Generate</span>
+              <span class="button-loader" aria-hidden="true"></span>
+            </button>
+          </div>
+          <p class="hint">Public http and https pages only.</p>
+          <p class="message" id="message" role="alert" aria-live="polite"></p>
+        </form>
+
+        <section class="result-panel" id="result-panel" aria-labelledby="result-title" hidden>
+          <h2 id="result-title">Generated Bundle URL</h2>
+          <div class="result-row">
+            <a id="bundle-link" href="#" target="_blank" rel="noopener"></a>
+            <button id="copy-button" type="button">Copy</button>
+          </div>
+          <p class="warning-text" id="warning-text"></p>
+        </section>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

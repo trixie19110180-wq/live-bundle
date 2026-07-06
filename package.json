@@ -1,0 +1,19 @@
+{
+  "name": "livebundle",
+  "version": "1.0.0",
+  "description": "Generate hosted bundled snapshots of public web pages.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "check": "node --check src/server.js && node --check src/lib/bundler.js"
+  },
+  "engines": {
+    "node": ">=20.18.0 <25.0.0"
+  },
+  "dependencies": {
+    "cheerio": "1.0.0",
+    "express": "^4.19.2"
+  }
+}

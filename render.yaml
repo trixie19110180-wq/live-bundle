@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: livebundle
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 20.18.0
+      - key: BUNDLE_DIR
+        value: /var/data/bundles
+    disk:
+      name: livebundle-bundles
+      mountPath: /var/data
+      sizeGB: 1

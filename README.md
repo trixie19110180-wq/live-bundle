@@ -1,0 +1,152 @@
+# LiveBundle
+
+LiveBundle is a Node.js and Express web app that creates hosted bundled snapshots of public web pages. A user enters a website URL, the backend fetches the page, attempts to inline linked CSS and JavaScript, saves the generated HTML file locally, and returns a unique URL such as `/bundle/:id`.
+
+## Project Structure
+
+```text
+LiveBundle/
+├── data/
+│   └── bundles/
+│       └── .gitkeep
+├── public/
+│   ├── app.js
+│   ├── index.html
+│   └── styles.css
+├── src/
+│   ├── lib/
+│   │   └── bundler.js
+│   └── server.js
+├── .gitignore
+├── .node-version
+├── package.json
+├── README.md
+└── render.yaml
+```
+
+## Run Locally
+
+Requirements:
+
+- Node.js 20.18.0 or newer, below Node 25
+- npm
+
+Install and start:
+
+```bash
+npm install
+npm start
+```
+
+Open:
+
+```text
+http://localhost:3000
+```
+
+Development mode:
+
+```bash
+npm run dev
+```
+
+Syntax check:
+
+```bash
+npm run check
+```
+
+Generated bundle files are saved to:
+
+```text
+data/bundles/
+```
+
+## Push to GitHub
+
+From inside the `LiveBundle` folder:
+
+```bash
+git init
+git add .
+git commit -m "Initial LiveBundle app"
+git branch -M main
+git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git
+git push -u origin main
+```
+
+## Deploy on Render
+
+Option 1: use the included `render.yaml`.
+
+1. Push this folder to GitHub.
+2. In Render, create a new Blueprint from the repository.
+3. Render reads `render.yaml`, installs dependencies, starts the app with `npm start`, and mounts a disk at `/var/data`.
+
+Option 2: create a Render Web Service manually.
+
+Use these settings:
+
+```text
+Runtime: Node
+Build Command: npm install
+Start Command: npm start
+```
+
+Environment variables:
+
+```text
+NODE_ENV=production
+NODE_VERSION=20.18.0
+BUNDLE_DIR=/var/data/bundles
+```
+
+If you do not attach a persistent Render disk, remove `BUNDLE_DIR` or set it to `data/bundles`. Bundles will still work, but generated files can disappear when Render restarts or redeploys the service.
+
+Optional environment variables:
+
+```text
+PUBLIC_BASE_URL=https://your-render-service.onrender.com
+PAGE_TIMEOUT_MS=15000
+ASSET_TIMEOUT_MS=10000
+MAX_HTML_BYTES=5242880
+MAX_ASSET_BYTES=2097152
+MAX_ASSETS=80
+MAX_CSS_IMPORT_DEPTH=3
+LIVEBUNDLE_USER_AGENT=LiveBundle/1.0
+```
+
+`PUBLIC_BASE_URL` is optional. Without it, the app builds generated bundle URLs from the incoming request host.
+
+## How Bundling Works
+
+The backend:
+
+1. Validates that the submitted URL is public HTTP or HTTPS.
+2. Fetches the target page HTML.
+3. Parses the HTML.
+4. Converts common relative asset URLs to absolute URLs.
+5. Attempts to inline linked stylesheets.
+6. Attempts to inline linked scripts.
+7. Saves the generated HTML file locally.
+8. Serves it at `/bundle/:id`.
+
+## Limitations
+
+LiveBundle creates a best-effort snapshot, not a perfect clone.
+
+Some pages may not bundle correctly because of:
+
+- CORS and origin restrictions
+- Bot protection or blocked scraping
+- Authentication-protected pages
+- Dynamic JavaScript rendering
+- Server-side sessions
+- Third-party API calls
+- Large CSS or JavaScript files
+- Assets loaded later by JavaScript
+- Images, fonts, videos, and iframes that remain external
+- Relative paths that depend on unusual base URL behavior
+- Content Security Policy rules from the original site
+
+For security, local network, localhost, and private IP URLs are rejected.
