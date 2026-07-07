@@ -5,8 +5,12 @@ const message = document.querySelector('#message');
 const resultPanel = document.querySelector('#result-panel');
 const bundleLink = document.querySelector('#bundle-link');
 const copyButton = document.querySelector('#copy-button');
-const assetList = document.querySelector('#asset-list');
-const snapshotLink = document.querySelector('#snapshot-link');
+const htmlList = document.querySelector('#html-list');
+const cssList = document.querySelector('#css-list');
+const jsList = document.querySelector('#js-list');
+const htmlCount = document.querySelector('#html-count');
+const cssCount = document.querySelector('#css-count');
+const jsCount = document.querySelector('#js-count');
 const warningText = document.querySelector('#warning-text');
 
 let currentPrimaryUrl = '';
@@ -93,16 +97,19 @@ function showMessage(text, type) {
 }
 
 function showResult(payload) {
-  const assetItems = getAssetItems(payload.assetUrls);
-  const primaryUrl = payload.primaryAssetUrl || assetItems[0]?.url || payload.bundleUrl;
+  const groups = getUrlGroups(payload);
+  const primaryUrl =
+    payload.primaryAssetUrl ||
+    groups.javascript[0]?.url ||
+    groups.css[0]?.url ||
+    groups.html[0]?.url ||
+    payload.bundleUrl;
   const warnings = payload.warnings || [];
 
   currentPrimaryUrl = primaryUrl;
   bundleLink.href = primaryUrl;
   bundleLink.textContent = primaryUrl;
-  snapshotLink.href = payload.bundleUrl;
-  snapshotLink.textContent = payload.bundleUrl;
-  renderAssetList(assetItems, primaryUrl);
+  renderUrlGroups(groups);
   warningText.textContent = warnings.length
     ? `${warnings.length} asset${warnings.length === 1 ? '' : 's'} could not be inlined.`
     : '';
@@ -114,30 +121,50 @@ function hideResult() {
   resultPanel.hidden = true;
   bundleLink.href = '#';
   bundleLink.textContent = '';
-  snapshotLink.href = '#';
-  snapshotLink.textContent = '';
-  assetList.replaceChildren();
+  htmlList.replaceChildren();
+  cssList.replaceChildren();
+  jsList.replaceChildren();
+  htmlCount.textContent = '0';
+  cssCount.textContent = '0';
+  jsCount.textContent = '0';
   warningText.textContent = '';
 }
 
-function getAssetItems(assetUrls = {}) {
-  return [
-    ...(assetUrls.scripts || []).map((url) => ({ type: 'script', url })),
-    ...(assetUrls.stylesheets || []).map((url) => ({ type: 'css', url })),
-    ...(assetUrls.imports || []).map((url) => ({ type: 'css import', url }))
-  ];
+function getUrlGroups(payload) {
+  const assetUrls = payload.assetUrls || {};
+
+  return {
+    html: uniqueItems([
+      { type: 'source', url: payload.finalUrl || payload.sourceUrl },
+      { type: 'snapshot', url: payload.bundleUrl }
+    ]),
+    css: uniqueItems([
+      ...(assetUrls.stylesheets || []).map((url) => ({ type: 'stylesheet', url })),
+      ...(assetUrls.imports || []).map((url) => ({ type: 'import', url }))
+    ]),
+    javascript: uniqueItems((assetUrls.scripts || []).map((url) => ({ type: 'script', url })))
+  };
 }
 
-function renderAssetList(assetItems, primaryUrl) {
-  assetList.replaceChildren();
+function renderUrlGroups(groups) {
+  renderUrlList(htmlList, htmlCount, groups.html);
+  renderUrlList(cssList, cssCount, groups.css);
+  renderUrlList(jsList, jsCount, groups.javascript);
+}
 
-  const remainingAssets = assetItems.filter((item) => item.url !== primaryUrl);
+function renderUrlList(list, count, items) {
+  list.replaceChildren();
+  count.textContent = String(items.length);
 
-  if (!remainingAssets.length) {
+  if (!items.length) {
+    const emptyRow = document.createElement('li');
+    emptyRow.className = 'empty-row';
+    emptyRow.textContent = 'No URLs found.';
+    list.append(emptyRow);
     return;
   }
 
-  for (const item of remainingAssets.slice(0, 24)) {
+  for (const item of items.slice(0, 32)) {
     const row = document.createElement('li');
     const type = document.createElement('span');
     const link = document.createElement('a');
@@ -148,6 +175,22 @@ function renderAssetList(assetItems, primaryUrl) {
     link.rel = 'noopener';
     link.textContent = item.url;
     row.append(type, link);
-    assetList.append(row);
+    list.append(row);
   }
+}
+
+function uniqueItems(items) {
+  const seen = new Set();
+  const unique = [];
+
+  for (const item of items) {
+    if (!item.url || seen.has(item.url)) {
+      continue;
+    }
+
+    seen.add(item.url);
+    unique.push(item);
+  }
+
+  return unique;
 }

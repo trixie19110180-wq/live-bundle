@@ -141,7 +141,7 @@ The backend:
 9. Saves the generated HTML file locally.
 10. Serves the snapshot at `/bundle/:id`.
 
-The frontend shows the first discovered JavaScript bundle URL as the main result when available, then lists other discovered script and stylesheet URLs. The LiveBundle snapshot URL remains available below the source asset list.
+The frontend shows the first discovered JavaScript bundle URL as the main result when available, then separates the collected URLs into HTML, CSS, and JavaScript sections.
 
 ## Limitations
 

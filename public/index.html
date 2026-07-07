@@ -40,15 +40,33 @@
         </form>
 
         <section class="result-panel" id="result-panel" aria-labelledby="result-title" hidden>
-          <h2 id="result-title">Website Bundle URLs</h2>
+          <h2 id="result-title">Collected URLs</h2>
           <div class="result-row">
             <a id="bundle-link" href="#" target="_blank" rel="noopener"></a>
             <button id="copy-button" type="button">Copy</button>
           </div>
-          <ul class="asset-list" id="asset-list"></ul>
-          <div class="snapshot-row">
-            <span>LiveBundle snapshot</span>
-            <a id="snapshot-link" href="#" target="_blank" rel="noopener"></a>
+          <div class="url-groups">
+            <section class="url-group" aria-labelledby="html-title">
+              <div class="url-group-header">
+                <h3 id="html-title">HTML</h3>
+                <span id="html-count">0</span>
+              </div>
+              <ul class="asset-list" id="html-list"></ul>
+            </section>
+            <section class="url-group" aria-labelledby="css-title">
+              <div class="url-group-header">
+                <h3 id="css-title">CSS</h3>
+                <span id="css-count">0</span>
+              </div>
+              <ul class="asset-list" id="css-list"></ul>
+            </section>
+            <section class="url-group" aria-labelledby="js-title">
+              <div class="url-group-header">
+                <h3 id="js-title">JavaScript</h3>
+                <span id="js-count">0</span>
+              </div>
+              <ul class="asset-list" id="js-list"></ul>
+            </section>
           </div>
           <p class="warning-text" id="warning-text"></p>
         </section>

@@ -58,6 +58,7 @@ body {
 
 h1,
 h2,
+h3,
 p {
   margin: 0;
 }
@@ -78,7 +79,8 @@ h1 {
 }
 
 .generator > h2,
-.result-panel h2 {
+.result-panel h2,
+.url-group h3 {
   font-size: 1rem;
   font-weight: 750;
   letter-spacing: 0;
@@ -170,8 +172,7 @@ button:disabled {
 
 .hint,
 .message,
-.warning-text,
-.snapshot-row {
+.warning-text {
   color: var(--muted);
   font-size: 0.92rem;
   line-height: 1.45;
@@ -219,11 +220,45 @@ button:disabled {
   text-decoration: underline;
 }
 
+.url-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+
+.url-group {
+  min-width: 0;
+}
+
+.url-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 32px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+
+.url-group-header span {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 24px;
+  border-radius: 999px;
+  background: #eef6f7;
+  color: var(--accent-dark);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
 .asset-list {
   display: grid;
   gap: 8px;
   max-height: 260px;
-  margin: 0;
+  margin: 10px 0 0;
   overflow: auto;
   padding: 0;
   list-style: none;
@@ -231,8 +266,7 @@ button:disabled {
 
 .asset-list li {
   display: grid;
-  grid-template-columns: 86px minmax(0, 1fr);
-  gap: 10px;
+  gap: 5px;
   align-items: start;
   border-bottom: 1px solid var(--line);
   padding: 8px 0;
@@ -245,23 +279,17 @@ button:disabled {
   text-transform: uppercase;
 }
 
-.asset-list a,
-.snapshot-row a {
+.asset-list a {
   overflow-wrap: anywhere;
   color: var(--accent-dark);
   font-weight: 700;
 }
 
-.snapshot-row {
-  display: grid;
-  grid-template-columns: 136px minmax(0, 1fr);
-  gap: 10px;
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
-}
-
-.snapshot-row span {
-  font-weight: 800;
+.asset-list .empty-row {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 650;
 }
 
 #copy-button {
@@ -294,8 +322,7 @@ button:disabled {
 
   .input-row,
   .result-row,
-  .asset-list li,
-  .snapshot-row {
+  .url-groups {
     grid-template-columns: 1fr;
   }
 
