@@ -9,6 +9,10 @@ LiveBundle/
 ├── data/
 │   └── bundles/
 │       └── .gitkeep
+├── python/
+│   ├── LiveBundle/
+│   │   └── __init__.py
+│   └── README.md
 ├── public/
 │   ├── app.js
 │   ├── index.html
@@ -142,6 +146,46 @@ The backend:
 10. Serves the snapshot at `/bundle/:id`.
 
 The frontend shows the first discovered JavaScript bundle URL as the main result when available, then separates the collected URLs into HTML, CSS, and JavaScript sections.
+
+## Python Import Client
+
+This repo includes a small Python client in `python/LiveBundle`.
+
+From the project root:
+
+```python
+import sys
+
+sys.path.append("python")
+
+import LiveBundle
+
+urls = LiveBundle.fetchBundles("https://example.com")
+print(urls)
+```
+
+If you want this exact direct function call:
+
+```python
+import sys
+
+sys.path.append("python")
+
+from LiveBundle import fetchBundles
+
+urls = fetchBundles("https://example.com")
+print(urls)
+```
+
+Output shape:
+
+```python
+{
+    "HTML": ["https://example.com/", "https://live-bundle.onrender.com/bundle/..."],
+    "CSS": ["https://example.com/styles.css"],
+    "JS": ["https://example.com/app.js"]
+}
+```
 
 ## Limitations
 
