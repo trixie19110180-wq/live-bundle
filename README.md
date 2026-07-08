@@ -151,6 +151,27 @@ The frontend shows the first discovered JavaScript bundle URL as the main result
 
 This repo includes a small Python client in `python/LiveBundle`.
 
+Install it from GitHub on any computer with Python and pip:
+
+```bash
+pip install "git+https://github.com/trixie19110180-wq/live-bundle.git#subdirectory=python"
+```
+
+In Google Colab:
+
+```python
+!pip install "git+https://github.com/trixie19110180-wq/live-bundle.git#subdirectory=python"
+```
+
+Then:
+
+```python
+import LiveBundle
+
+urls = LiveBundle.fetchBundles("https://example.com")
+print(urls)
+```
+
 From the project root:
 
 ```python

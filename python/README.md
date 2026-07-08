@@ -2,6 +2,29 @@
 
 This folder lets Python code call a deployed LiveBundle web app.
 
+## Install From GitHub
+
+On any computer with Python and pip:
+
+```bash
+pip install "git+https://github.com/trixie19110180-wq/live-bundle.git#subdirectory=python"
+```
+
+In Google Colab:
+
+```python
+!pip install "git+https://github.com/trixie19110180-wq/live-bundle.git#subdirectory=python"
+```
+
+Then:
+
+```python
+import LiveBundle
+
+urls = LiveBundle.fetchBundles("https://example.com")
+print(urls)
+```
+
 ## Use Without Installing
 
 From the project root:

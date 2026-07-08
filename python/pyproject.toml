@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "livebundle-client"
+version = "0.1.0"
+description = "Python client for the LiveBundle web API."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [
+  { name = "LiveBundle" }
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/trixie19110180-wq/live-bundle"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["LiveBundle*"]
